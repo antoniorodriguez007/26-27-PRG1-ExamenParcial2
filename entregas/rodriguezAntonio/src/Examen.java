@@ -89,13 +89,13 @@ public class Examen {
     }
 
     static int calcularPuntuacion(int pasos) {
-        int puntuacionBase = 10000;
+        int puntuacionBase = 100;
         int puntuacion = puntuacionBase - (pasos * 10);
-        
+
         if (puntuacion < 0) {
             puntuacion = 0;
         }
-        
+
         return puntuacion;
     }
 
