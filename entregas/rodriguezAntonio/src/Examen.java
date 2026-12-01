@@ -29,22 +29,28 @@ public class Examen {
 
         do {
             imprimir(mundo, posicionPersonaje, gallinasCapturadas);
-            mover(posicionPersonaje, mundo);
-            pasos++;
-            gallinasCapturadas = capturarPollo(mundo, posicionPersonaje, gallinasCapturadas);
+            estaJugando = mover(posicionPersonaje, mundo);
 
-            if (gallinasCapturadas == 5) {
-                estaJugando = false;
+            if (estaJugando) {
+                pasos++;
+                gallinasCapturadas = capturarPollo(mundo, posicionPersonaje, gallinasCapturadas);
+
+                if (gallinasCapturadas == 5) {
+                    estaJugando = false;
+                    System.out.println();
+                    System.out.println("FELICIDADES CAPTURASTE TODAS LAS GALLINAS");
+                    System.out.println("Pasos realizados: " + pasos);
+                    int puntuacion = calcularPuntuacion(pasos);
+                    System.out.println("Puntuacion: " + puntuacion);
+                }
+            } else {
                 System.out.println();
-                System.out.println("FELICIDADES CAPTURASTE TODAS LAS GALLINAS");
-                System.out.println("Pasos realizados: " + pasos);
-                int puntuacion = calcularPuntuacion(pasos);
-                System.out.println("Puntuacion: " + puntuacion);
+                System.out.println("Juego terminado");
             }
         } while (estaJugando);
     }
 
-    static void mover(int[] posicionPersonaje, int[][] mundo) {
+    static boolean mover(int[] posicionPersonaje, int[][] mundo) {
 
         final int FILA = 0, COLUMNA = 1;
         Scanner scanner = new Scanner(System.in);
@@ -52,23 +58,38 @@ public class Examen {
         int filaOriginal = posicionPersonaje[FILA];
         int columnaOriginal = posicionPersonaje[COLUMNA];
 
-        System.out.print("WASD > ");
-        String opcionDelUsuario = scanner.nextLine();
+        boolean entradaValida = false;
 
-        if (opcionDelUsuario.equalsIgnoreCase("w")) {
-            posicionPersonaje[FILA]--;
-        } else if (opcionDelUsuario.equalsIgnoreCase("a")) {
-            posicionPersonaje[COLUMNA]--;
-        } else if (opcionDelUsuario.equalsIgnoreCase("s")) {
-            posicionPersonaje[FILA]++;
-        } else if (opcionDelUsuario.equalsIgnoreCase("d")) {
-            posicionPersonaje[COLUMNA]++;
-        }
+        do {
+            System.out.print("WASD (Q para terminar) > ");
+            String opcionDelUsuario = scanner.nextLine();
+
+            if (opcionDelUsuario.equalsIgnoreCase("w")) {
+                posicionPersonaje[FILA]--;
+                entradaValida = true;
+            } else if (opcionDelUsuario.equalsIgnoreCase("a")) {
+                posicionPersonaje[COLUMNA]--;
+                entradaValida = true;
+            } else if (opcionDelUsuario.equalsIgnoreCase("s")) {
+                posicionPersonaje[FILA]++;
+                entradaValida = true;
+            } else if (opcionDelUsuario.equalsIgnoreCase("d")) {
+                posicionPersonaje[COLUMNA]++;
+                entradaValida = true;
+            } else if (opcionDelUsuario.equalsIgnoreCase("q")) {
+                return false;
+            } else {
+                System.out.println("Opcion invalida. Usa W, A, S, D o Q");
+                entradaValida = false;
+            }
+        } while (!entradaValida);
 
         if (mundo[posicionPersonaje[FILA]][posicionPersonaje[COLUMNA]] % 2 != 0) {
             posicionPersonaje[FILA] = filaOriginal;
             posicionPersonaje[COLUMNA] = columnaOriginal;
         }
+
+        return true;
     }
 
     static void limpiarPantalla() {
@@ -89,7 +110,7 @@ public class Examen {
     }
 
     static int calcularPuntuacion(int pasos) {
-        int puntuacionBase = 100;
+        int puntuacionBase = 1000;
         int puntuacion = puntuacionBase - (pasos * 10);
 
         if (puntuacion < 0) {
